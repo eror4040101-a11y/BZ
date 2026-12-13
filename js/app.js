@@ -87,6 +87,7 @@
   const norm = s => String(s || "").toLowerCase().replace(/[’'ʼ`*]/g, "'").replace(/ё/g, "е").trim();
 
   const ICON = {
+    scale: '<path d="M12 3v18M7 21h10M5 7h14M12 5l0 2"/><path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/>',
     leaf: '<path d="M5 19C5 11 10 5.2 19.5 4.5 19.5 13 14 19 5 19Z"/><path d="M5 19c2.6-3.6 6-7 10-9.6"/>',
     phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
     nav: '<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
@@ -227,13 +228,14 @@
           ${dishesOf(c).map(d => `
             <li data-search="${esc(norm(d.name_uk + " " + (d.name_en || "")))}">
               <button class="dish${d.in_stock ? "" : " is-out"}" type="button" data-dish="${d.id}">
-                <span class="dish__media">${media(d)}</span>
                 <span class="dish__body">
-                  ${tags(d) || !d.in_stock ? `<span class="dish__tags">${tags(d)}${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}</span>` : ""}
                   <span class="dish__name">${esc(dishName(d))}</span>
+                  <span class="price">${fmtPrice(d.price)}</span>
                   ${pick(d, "description") ? `<span class="dish__desc">${esc(pick(d, "description"))}</span>` : ""}
-                  <span class="dish__foot"><span class="dish__weight">${fmtWeight(d.weight)}</span><span class="price">${fmtPrice(d.price)}</span></span>
+                  ${d.weight ? `<span class="dish__weight">${icon("scale", 1.6)}${fmtWeight(d.weight)}</span>` : ""}
+                  ${tags(d) || !d.in_stock ? `<span class="dish__tags">${tags(d)}${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}</span>` : ""}
                 </span>
+                <span class="dish__media">${media(d)}</span>
               </button>
             </li>`).join("")}
         </ul>
