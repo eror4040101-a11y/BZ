@@ -158,6 +158,7 @@ window.BAZILIK_SEED = (function () {
     price,
     photo: null,            // фото завантажить власник (3.5)
     is_hit: hits.includes(name_uk),
+    hit_sort: hits.indexOf(name_uk) + 1,   // порядок у каруселі «Що замовити вперше»
     is_chef: category_id === "chef",
     is_new: false,
     in_stock: true,         // стоп-лист

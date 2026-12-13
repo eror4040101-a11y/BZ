@@ -45,6 +45,7 @@ body {
   background: var(--c-flour);
   -webkit-font-smoothing: antialiased;
 }
+[hidden] { display: none !important; }
 img, svg { display: block; max-width: 100%; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
