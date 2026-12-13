@@ -14,6 +14,12 @@
   --c-on-dark: #F5F0E6;   /* текст на темному фоні */
   --c-on-dark-muted: #B9C2BC;
 
+  /* Темний преміум: поверхні карток і лінії на темному фоні */
+  --c-night: #0F1D16;     /* найтемніший — футер, підкладка фото */
+  --c-surface: #1A3125;   /* картки страв */
+  --c-surface-2: #22402F; /* картка при наведенні, панель страви */
+  --c-line: rgba(61, 220, 180, .14);
+
   /* ---------- 2. Шрифти (пункт 3.3) ---------- */
   --f-head: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --f-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -22,7 +28,7 @@
   --radius: 20px;
   --shadow: 0 18px 40px -18px rgba(20, 38, 29, .35);
   --tap: 44px;            /* мінімальна зона натискання */
-  --page-max: 640px;      /* меню центроване на великих екранах */
+  --page-max: 680px;      /* меню центроване на великих екранах */
   --ease: cubic-bezier(.2, .7, .2, 1);
 
   /* Листок базиліку для маркерів списків */
@@ -41,8 +47,9 @@ body {
   font-size: 17px;
   line-height: 1.6;
   font-weight: 400;
-  color: var(--c-graphite);
-  background: var(--c-flour);
+  color: var(--c-on-dark);
+  background-color: var(--c-dark);
+  background-image: var(--rails);
   -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
@@ -70,13 +77,15 @@ p { margin: 0 0 1em; }
   text-transform: uppercase;
   letter-spacing: .12em;
 }
-.muted { color: var(--c-velvet); }
-.price { color: var(--c-ember); font-weight: 700; white-space: nowrap; }
+.muted { color: var(--c-on-dark-muted); }
+.price { color: var(--c-mint); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* ---------- 6. Секції: чергування темних і світлих ---------- */
 .wrap { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 0 20px; }
 .section { padding: 48px 0; }
 .section--light { background: var(--c-flour); color: var(--c-graphite); }
+.section--light .muted { color: var(--c-velvet); }
+.section--night { background: var(--c-night); color: var(--c-on-dark); }
 .section--dark {
   background-color: var(--c-dark);
   background-image: var(--rails);
@@ -97,30 +106,31 @@ p { margin: 0 0 1em; }
 }
 .btn--primary { background: var(--c-basil); color: #fff; }
 .btn--primary:hover { background: #255a3b; }
-.section--dark .btn--primary,
+/* На темному: головна кнопка — м'ятна з темним текстом */
+.btn--mint { background: var(--c-mint); color: var(--c-dark); }
+.btn--mint:hover { background: #64e6c5; box-shadow: 0 0 22px rgba(61, 220, 180, .35); }
 .btn--on-dark { background: transparent; color: var(--c-on-dark); border-color: rgba(61, 220, 180, .55); }
-.section--dark .btn--primary:hover,
 .btn--on-dark:hover { border-color: var(--c-mint); color: var(--c-mint); box-shadow: 0 0 18px rgba(61, 220, 180, .25); }
 
-/* Видимий фокус для клавіатури (WCAG) */
-:focus-visible { outline: 3px solid var(--c-basil); outline-offset: 3px; border-radius: 6px; }
-.section--dark :focus-visible { outline-color: var(--c-mint); }
+/* Видимий фокус для клавіатури (WCAG): м'ятний на темному, базиліковий на світлому */
+:focus-visible { outline: 3px solid var(--c-mint); outline-offset: 3px; border-radius: 6px; }
+.section--light :focus-visible { outline-color: var(--c-basil); }
 
 /* ---------- 8. Мітки ---------- */
+/* Мітки — заповнені пігулки, читаються і на фото, і на темному */
 .tag {
   display: inline-block;
-  padding: 2px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  border: 1px solid currentColor;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; line-height: 1.3;
 }
-.tag--hit { color: var(--c-ember); }
-.tag--chef { color: var(--c-basil); }
-.tag--new { color: var(--c-velvet); }
+.tag--hit { background: var(--c-ember); color: var(--c-flour); }
+.tag--chef { background: var(--c-flour); color: var(--c-dark); }
+.tag--new { background: var(--c-mint); color: var(--c-dark); }
 
 /* ---------- 9. Картки й фото ---------- */
 .card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.photo { position: relative; overflow: hidden; border-radius: var(--radius); background: #e6dfd1; }
+.photo { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--c-night); }
 .photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
 .photo:hover img { transform: scale(1.05); }
 /* Легке зерно поверх фото */

@@ -6,12 +6,12 @@
    Дані меню (ціни, стоп-лист) сюди НЕ потрапляють: їх оновлює js/api.js.
    Після зміни файлів сайту збільште VERSION — старий кеш видалиться.
    ========================================================= */
-const VERSION = "bz-v1";
+const VERSION = "bz-v2";
 const SHELL = [
   "./", "index.html",
   "css/style.css", "css/menu.css",
   "js/config.js", "js/data.js", "js/api.js", "js/app.js",
-  "img/favicon.svg", "img/leaf.svg", "img/icon-180.png",
+  "img/favicon.svg", "img/leaf.svg", "img/icon-180.png", "img/cover.webp", "img/dishes/photos.json",
 ];
 
 self.addEventListener("install", e => {
@@ -53,6 +53,12 @@ self.addEventListener("fetch", e => {
 
   // Адмінка — завжди з мережі, щоб персонал бачив найновішу версію
   if (url.origin === location.origin && /(^|\/)(admin\.html|js\/admin\.js|css\/admin\.css|sw\.js)$/.test(url.pathname)) return;
+
+  // Фото страв мають незмінні імена — беремо з пам'яті без повторного запиту
+  if (url.origin === location.origin && /\/img\/dishes\/[\w-]+\.webp$/.test(url.pathname)) {
+    e.respondWith(cacheFirst(req));
+    return;
+  }
 
   if (url.origin === location.origin) {
     // Сторінка меню: будь-яка адреса з #, ?utm=… тощо — це той самий index.html

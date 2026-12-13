@@ -27,6 +27,9 @@
    "openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"11:00","closes":"23:00"}]}
   </script>
 
+  <!-- Фото обкладинки — найбільший елемент першого екрана, вантажимо першим -->
+  <link rel="preload" as="image" href="img/cover.webp" fetchpriority="high">
+
   <!-- Одразу відкрити з'єднання з базою, поки вантажиться решта -->
   <link rel="preconnect" href="https://voqjvoluyyjrmuhznxtm.supabase.co" crossorigin>
 
@@ -78,10 +81,13 @@
     <div class="wrap">
       <h1 class="logo logo--neon hero__logo"><span id="hero-name">Базилік</span><span class="logo__sub" id="hero-sub">PASTA · PIZZA</span></h1>
       <p class="hero__tagline" id="hero-tagline"></p>
-      <a class="btn btn--on-dark" href="#hours">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-        <span data-i18n="hoursBtn">Години роботи</span>
-      </a>
+      <div class="hero__actions">
+        <a class="btn btn--mint" href="#menu" data-i18n="menuBtn">Дивитися меню</a>
+        <a class="btn btn--on-dark" href="#hours">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span data-i18n="hoursBtn">Години роботи</span>
+        </a>
+      </div>
       <p class="announce" id="announce" hidden></p>
     </div>
   </section>
@@ -95,6 +101,7 @@
     <!-- 4.4. Хіти -->
     <section class="hits" id="hits" aria-labelledby="hits-title">
       <div class="wrap">
+        <span class="label section-kicker" data-i18n="hitsKicker">Хіти закладу</span>
         <h2 class="hits__title" id="hits-title" data-i18n="hits">Що замовити вперше</h2>
         <div class="hits__track" id="hits-track"></div>
       </div>
@@ -108,7 +115,7 @@
   </main>
 
   <!-- 4.7. Години роботи -->
-  <section class="section section--dark reveal" id="hours" aria-labelledby="hours-title">
+  <section class="section hours reveal" id="hours" aria-labelledby="hours-title">
     <div class="wrap">
       <h2 id="hours-title" data-i18n="hoursTitle">Години роботи</h2>
       <table class="hours-table" id="hours-table"></table>
@@ -117,15 +124,16 @@
   </section>
 
   <!-- 4.8. Про заклад і контакти -->
-  <section class="section section--light reveal" id="about" aria-labelledby="about-title">
+  <section class="section reveal" id="about" aria-labelledby="about-title">
     <div class="wrap" id="about-body"></div>
   </section>
 
   <!-- 4.9. Футер -->
-  <footer class="section section--dark footer">
+  <footer class="section footer">
     <div class="wrap">
       <span class="logo logo--glow footer__logo" id="footer-logo">Базилік</span>
       <p class="footer__copy muted" id="footer-copy">© 2026 Базилік</p>
+      <p class="footer__credits" id="footer-credits"></p>
       <form class="staff-login" id="staff-login" hidden novalidate>
         <label class="label" for="staff-code">Код доступу</label>
         <div class="staff-login__row">

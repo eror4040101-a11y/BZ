@@ -1,7 +1,9 @@
 /* =========================================================
    «Базилік» — адмін-панель (крок 6). Зручно з телефона.
    ========================================================= */
-.adm { background: var(--c-flour); }
+.adm { background: var(--c-flour); background-image: none; color: var(--c-graphite); }
+.adm .muted { color: var(--c-velvet); }
+.adm :focus-visible { outline-color: var(--c-basil); }
 .adm-wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px; }
 .adm-main { padding-top: 20px; padding-bottom: 96px; }
 

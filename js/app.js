@@ -4,8 +4,13 @@
 (async function () {
   "use strict";
 
-  // Меню з кешу — одразу; свіже з бази — коли прийде (тоді перемальовуємо)
-  let D = await window.Api.load(fresh => { D = fresh; S = D.settings; renderAll(); });
+  // Меню з кешу — одразу; свіже з бази — коли прийде (тоді перемальовуємо).
+  // Паралельно — список фото страв з папки сайту (автор і ліцензія кожного фото).
+  const [D0, PH] = await Promise.all([
+    window.Api.load(fresh => { D = fresh; S = D.settings; renderAll(); }),
+    fetch("img/dishes/photos.json").then(r => (r.ok ? r.json() : {})).catch(() => ({})),
+  ]);
+  let D = D0;
   let S = D.settings;
   const TZ = S.timezone || "Europe/Kyiv";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,6 +45,8 @@
       call: "Подзвонити", route: "Прокласти маршрут",
       accessible: "Вхід доступний для крісел колісних",
       about: "Про заклад",
+      hitsKicker: "Хіти закладу", menuBtn: "Дивитися меню",
+      photoBy: "Фото", coverBy: "Фото обкладинки", photoNote: "Фото страв ілюстративні — подача в закладі може відрізнятися.",
     },
     en: {
       skip: "Skip to menu", search: "Search", searchPh: "Find a dish…", close: "Close",
@@ -58,6 +65,8 @@
       call: "Call us", route: "Get directions",
       accessible: "Wheelchair accessible entrance",
       about: "About us",
+      hitsKicker: "House favourites", menuBtn: "See the menu",
+      photoBy: "Photo", coverBy: "Cover photo", photoNote: "Dish photos are illustrative — the actual serving may differ.",
     },
   };
 
@@ -153,9 +162,22 @@
     d.is_chef && d.category_id !== "chef" ? `<span class="tag tag--chef">${t("chef")}</span>` : "",
     d.is_new ? `<span class="tag tag--new">${t("new")}</span>` : "",
   ].join("");
-  const photo = (d, cls) => d.photo
-    ? `<span class="photo ${cls}"><img src="${esc(d.photo)}" alt="${esc(dishName(d))}" loading="lazy" decoding="async"></span>`
-    : "";
+  /* Фото страви: з бази (завантажене в адмінці), інакше — з папки сайту img/dishes.
+     Для карток у списку беремо зменшену копію «-s.webp» (в 4 рази легша). */
+  const photoOf = d => d.photo || (PH[d.id] ? `img/dishes/${PH[d.id].file}` : "");
+  const thumbOf = d => {
+    const u = photoOf(d);
+    return /(^|\/)img\/dishes\/[\w-]+\.webp$/.test(u) ? u.replace(/\.webp$/, "-s.webp") : u;
+  };
+  const creditOf = d => {
+    const file = photoOf(d).split("/").pop();
+    return Object.values(PH).find(p => p.file === file) || null;
+  };
+  const img = (d, src, eager) => `<img src="${esc(src)}" alt="${esc(dishName(d))}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" width="480" height="360">`;
+  const media = (d, eager) => {
+    const src = thumbOf(d);
+    return src ? img(d, src, eager) : `<span class="ph-empty">${icon("leaf", 1.5)}</span>`;
+  };
 
   /* ---------- 4.2. Обкладинка ---------- */
   function renderHero() {
@@ -182,12 +204,12 @@
   function renderHits() {
     const list = D.dishes.filter(d => d.is_hit && isVisible(d)).sort((a, b) => (a.hit_sort || 99) - (b.hit_sort || 99) || a.sort - b.sort);
     $("#hits").hidden = !list.length;
-    $("#hits-track").innerHTML = list.map(d => `
+    $("#hits-track").innerHTML = list.map((d, i) => `
       <button class="hit${d.in_stock ? "" : " is-out"}" type="button" data-dish="${d.id}">
-        <span class="hit__media">${d.photo ? `<img src="${esc(d.photo)}" alt="${esc(dishName(d))}" loading="lazy" decoding="async">` : icon("leaf", 1.5)}</span>
+        <span class="hit__media">${media(d, i < 2)}</span>
         <span class="hit__body">
+          ${d.in_stock ? "" : `<span><span class="dish__out" style="position:static">${t("out")}</span></span>`}
           <span class="hit__name">${esc(dishName(d))}</span>
-          ${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}
           <span class="hit__foot"><span>${fmtWeight(d.weight)}</span><span class="price">${fmtPrice(d.price)}</span></span>
         </span>
       </button>`).join("");
@@ -205,13 +227,15 @@
           ${dishesOf(c).map(d => `
             <li data-search="${esc(norm(d.name_uk + " " + (d.name_en || "")))}">
               <button class="dish${d.in_stock ? "" : " is-out"}" type="button" data-dish="${d.id}">
-                ${photo(d, "dish__ph")}
-                <span class="dish__body">
-                  <span class="dish__name">${esc(dishName(d))}</span>
-                  <span class="dish__meta">${d.weight ? `<span>${fmtWeight(d.weight)}</span>` : ""}${tags(d)}</span>
+                <span class="dish__media">
+                  ${media(d)}
+                  ${tags(d) ? `<span class="dish__tags">${tags(d)}</span>` : ""}
                   ${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}
                 </span>
-                <span class="price">${fmtPrice(d.price)}</span>
+                <span class="dish__body">
+                  <span class="dish__name">${esc(dishName(d))}</span>
+                  <span class="dish__foot"><span class="dish__weight">${fmtWeight(d.weight)}</span><span class="price">${fmtPrice(d.price)}</span></span>
+                </span>
               </button>
             </li>`).join("")}
         </ul>
@@ -247,11 +271,11 @@
       S.instagram && `<a href="${esc(S.instagram)}" target="_blank" rel="noopener">Instagram</a>`,
       S.facebook && `<a href="${esc(S.facebook)}" target="_blank" rel="noopener">Facebook</a>`,
     ].filter(Boolean);
-    $("#about-body").innerHTML = `
+    $("#about-body").innerHTML = `<div class="about__card">
       <h2 id="about-title">${lang === "en" ? t("about") : esc(S.address_short_uk || t("about"))}</h2>
       <p class="about__addr">${esc(S.address_uk)}</p>
       <div class="about__actions">
-        <a class="btn btn--primary" href="tel:${esc(S.phone)}">${icon("phone")}<span>${t("call")}</span></a>
+        <a class="btn btn--mint" href="tel:${esc(S.phone)}">${icon("phone")}<span>${t("call")}</span></a>
         <a class="btn btn--outline" href="${esc(S.maps_url)}" target="_blank" rel="noopener">${icon("nav")}<span>${t("route")}</span></a>
       </div>
       <div class="about__facts">
@@ -259,7 +283,10 @@
         ${S.accessible ? `<p class="about__fact">${icon("access")}<span>${t("accessible")}</span></p>` : ""}
         ${social.length ? `<p class="about__fact">${icon("insta")}${social.join(" · ")}</p>` : ""}
         ${S.wifi && S.wifi.name ? `<p class="about__fact">${icon("wifi")}<span>Wi‑Fi: ${esc(S.wifi.name)}${S.wifi.password ? ` · ${lang === "en" ? "password" : "пароль"} <b>${esc(S.wifi.password)}</b>` : ""}</span></p>` : ""}
-      </div>`;
+      </div></div>`;
+    // Обкладинка за замовчуванням (img/cover.webp) — фото за ліцензією CC BY-SA, автора вказуємо
+    $("#footer-credits").innerHTML = (Object.keys(PH).length ? esc(t("photoNote")) : "") + (S.cover_photo ? "" :
+      ` ${t("coverBy")}: <a href="https://www.flickr.com/photos/95268887@N00/281406925" target="_blank" rel="noopener">Ozchin</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener license">CC BY-SA 2.0</a>${lang === "en" ? ", cropped" : ", обрізано"}.`);
   }
 
   /* ---------- Статичні тексти й мова ---------- */
@@ -376,12 +403,18 @@
     const d = D.dishes.find(x => x.id === id);
     if (!d) return;
     const desc = pick(d, "description");
+    const full = photoOf(d), cr = creditOf(d);
+    // Поки вантажиться велике фото, видно зменшене (воно вже є з картки)
     $("#sheet-body").innerHTML = `
-      ${d.photo ? `<div class="photo sheet__photo"><img src="${esc(d.photo)}" alt="${esc(dishName(d))}"></div>` : ""}
-      <h2 class="sheet__title" id="sheet-title">${esc(dishName(d))}</h2>
-      ${tags(d) || !d.in_stock ? `<div class="sheet__tags">${tags(d)}${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}</div>` : ""}
-      ${desc ? `<p class="sheet__desc">${esc(desc)}</p>` : ""}
-      <div class="sheet__row"><span class="muted">${fmtWeight(d.weight)}</span><span class="price">${fmtPrice(d.price)}</span></div>`;
+      ${full ? `<div class="photo sheet__photo" style="background:url('${esc(thumbOf(d))}') center/cover"><img src="${esc(full)}" alt="${esc(dishName(d))}"></div>` : ""}
+      <div class="sheet__content">
+        <h2 class="sheet__title" id="sheet-title">${esc(dishName(d))}</h2>
+        ${tags(d) || !d.in_stock ? `<div class="sheet__tags">${tags(d)}${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}</div>` : ""}
+        ${desc ? `<p class="sheet__desc">${esc(desc)}</p>` : ""}
+        <div class="sheet__row"><span class="muted">${fmtWeight(d.weight)}</span><span class="price">${fmtPrice(d.price)}</span></div>
+        ${cr ? `<p class="sheet__credit">${t("photoBy")}: <a href="${esc(cr.source)}" target="_blank" rel="noopener">${esc(cr.author)}</a>,
+          <a href="${esc(cr.license_url)}" target="_blank" rel="noopener license">${esc(cr.license)}</a>${cr.changed ? (lang === "en" ? ", cropped" : ", обрізано") : ""}</p>` : ""}
+      </div>`;
     lastFocus = document.activeElement;
     panel.style.transform = "";
     sheet.showModal();
@@ -516,7 +549,7 @@
             "@type": "MenuItem",
             name: d.name_uk,
             description: d.description_uk || undefined,
-            image: d.photo || undefined,
+            image: photoOf(d) ? new URL(photoOf(d), base).href : undefined,
             offers: { "@type": "Offer", price: d.price, priceCurrency: "UAH",
                       availability: d.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
           })),
