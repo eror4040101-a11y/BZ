@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Меню ресторану „Базилік“, Вінниця — ціни й години роботи</title>
+  <meta name="description" content="Меню ресторану «Базилік» у Вінниці: піца з печі на дровах, паста власного виробництва, фірмовий борщ. Ціни й години роботи.">
+  <meta name="theme-color" content="#14261D">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+  <!-- Шрифти з кирилицею: Cormorant Garamond (заголовки) і Manrope (текст) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       ТИМЧАСОВО (крок 2): сторінка перевірки стилю.
+       На кроці 5 її замінить справжнє меню.
+       ============================================================ -->
+
+  <section class="section section--dark">
+    <div class="wrap">
+      <a class="logo logo--neon" href="#" style="font-size:44px">Базилік<span class="logo__sub">PASTA · PIZZA</span></a>
+      <div class="leaf-divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 11 10 5.2 19.5 4.5 19.5 13 14 19 5 19Z"/><path d="M5 19c2.6-3.6 6-7 10-9.6"/></svg></div>
+      <h1>Маленька Італія</h1>
+      <p class="muted">Піца з печі на дровах, паста власного виробництва й фірмовий борщ.</p>
+      <a class="btn btn--on-dark" href="#">Години роботи</a>
+    </div>
+  </section>
+
+  <section class="section section--light">
+    <div class="wrap">
+      <p class="label muted">Перевірка шрифтів</p>
+      <h2>Ґанок, їжа, є, і — Cormorant</h2>
+      <p>Manrope 17 px: ґ є і ї Ґ Є І Ї — «лапки», апостроф в'ялені, діапазон 11:00–23:00.</p>
+
+      <p class="label muted" style="margin-top:32px">Рядок страви</p>
+      <div style="display:flex;justify-content:space-between;gap:16px;align-items:baseline">
+        <div>
+          <h3 style="margin:0">Піца з прошуто та руколою</h3>
+          <span class="muted">450&nbsp;г</span>
+          <span class="tag tag--hit">Хіт</span>
+          <span class="tag tag--chef">Від шефа</span>
+          <span class="tag tag--new">Новинка</span>
+        </div>
+        <span class="price">295&nbsp;₴</span>
+      </div>
+
+      <p class="label muted" style="margin-top:32px">Маркери-листки</p>
+      <ul class="leaf-list">
+        <li>Сніданки — до 15:00</li>
+        <li>Щодня 11:00–23:00</li>
+      </ul>
+
+      <p class="label muted" style="margin-top:32px">Палітра</p>
+      <div id="palette" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div>
+
+      <p style="margin-top:32px"><a class="btn btn--primary" href="#">Подзвонити</a></p>
+    </div>
+  </section>
+
+  <script>
+    // ТИМЧАСОВО: показує кольори палітри та перевіряє контраст (WCAG AA ≥ 4,5:1)
+    const colors = [
+      ["Темний базилік", "#14261D", "#F5F0E6"],
+      ["Базилік", "#2E6B47", "#FFFFFF"],
+      ["Неонова м'ята", "#3DDCB4", "#14261D"],
+      ["Борошно", "#F5F0E6", "#1B1F1D"],
+      ["Графіт", "#1B1F1D", "#F5F0E6"],
+      ["Оксамит", "#5E625D", "#FFFFFF"],
+      ["Жар печі", "#A64B22", "#FFFFFF"],
+    ];
+    const lum = h => {
+      const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+        .map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+    };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+    const box = document.getElementById("palette");
+    for (const [name, bg, fg] of colors) {
+      const r = ratio(bg, fg).toFixed(1);
+      box.insertAdjacentHTML("beforeend",
+        `<div style="background:${bg};color:${fg};border-radius:14px;padding:12px;font-size:13px;line-height:1.4">
+           <b>${name}</b><br>${bg}<br>${r}:1 ${r >= 4.5 ? "✓" : "✗"}</div>`);
+    }
+  </script>
+</body>
+</html>
