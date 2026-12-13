@@ -49,11 +49,11 @@
       photoBy: "Фото", coverBy: "Фото обкладинки", photoNote: "Фото страв ілюстративні — подача в закладі може відрізнятися.",
     },
     en: {
-      skip: "Skip to menu", search: "Search", searchPh: "Find a dish…", close: "Close",
+      skip: "Skip to menu", search: "Search", searchPh: "Search dishes…", close: "Close",
       langSwitch: "Перейти на українську", catsNav: "Menu categories",
-      hits: "What to try first", hoursBtn: "Opening hours", hoursTitle: "Opening hours",
-      notFound: "No such dish, try another word",
-      out: "Not available", hit: "Hit", chef: "Chef’s pick", new: "New",
+      hits: "Where to start", hoursBtn: "Opening hours", hoursTitle: "Opening hours",
+      notFound: "No dishes found — try another word",
+      out: "Sold out", hit: "Bestseller", chef: "Chef’s pick", new: "New",
       openUntil: t => `Open until ${t}`,
       opensToday: t => `Closed · opens at ${t}`,
       opensTomorrow: t => `Closed · opens tomorrow at ${t}`,
@@ -78,7 +78,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const NB = " ";
   const fmtPrice = p => `${p}${NB}₴`;
-  const fmtWeight = w => (w ? esc(w).replace(" ", NB) : "");
+  const fmtWeight = w => (w ? esc(lang === "en" ? w.replace(/\sг$/, " g").replace(/\sмл$/, " ml") : w).replace(" ", NB) : "");
   const dash = (a, b) => `${a}–${b}`;
   const pick = (o, f) => (lang === "en" && o[f + "_en"]) || o[f + "_uk"] || "";
   const dishName = d => pick(d, "name");
@@ -272,8 +272,8 @@
       S.facebook && `<a href="${esc(S.facebook)}" target="_blank" rel="noopener">Facebook</a>`,
     ].filter(Boolean);
     $("#about-body").innerHTML = `<div class="about__card">
-      <h2 id="about-title">${lang === "en" ? t("about") : esc(S.address_short_uk || t("about"))}</h2>
-      <p class="about__addr">${esc(S.address_uk)}</p>
+      <h2 id="about-title">${esc(pick(S, "address_short") || t("about"))}</h2>
+      <p class="about__addr">${esc(pick(S, "address"))}</p>
       <div class="about__actions">
         <a class="btn btn--mint" href="tel:${esc(S.phone)}">${icon("phone")}<span>${t("call")}</span></a>
         <a class="btn btn--outline" href="${esc(S.maps_url)}" target="_blank" rel="noopener">${icon("nav")}<span>${t("route")}</span></a>

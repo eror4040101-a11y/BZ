@@ -709,6 +709,8 @@
         <fieldset><legend>Контакти</legend>
           <label class="field"><span>Заголовок блоку контактів</span><input type="text" name="address_short_uk" value="${esc(S.address_short_uk)}"${dis}></label>
           <label class="field"><span>Адреса</span><input type="text" name="address_uk" value="${esc(S.address_uk)}"${dis}></label>
+          <label class="field"><span>Заголовок блоку контактів англійською</span><input type="text" name="address_short_en" value="${esc(S.address_short_en)}"${dis}></label>
+          <label class="field"><span>Адреса англійською</span><input type="text" name="address_en" value="${esc(S.address_en)}"${dis}></label>
           <div class="row2">
             <label class="field"><span>Телефон для дзвінка</span><input type="tel" name="phone" value="${esc(S.phone)}" placeholder="+380…"${dis}></label>
             <label class="field"><span>Як показувати</span><input type="text" name="phone_display" value="${esc(S.phone_display)}"${dis}></label>
@@ -743,7 +745,7 @@
       const p = { announcement: { enabled: fb(fd, "ann_on"), text_uk: fv(fd, "ann_uk"), text_en: fv(fd, "ann_en") } };
       if (p.announcement.enabled && !p.announcement.text_uk) { toast("Введіть текст оголошення", true); return; }
       if (isOwner) {
-        ["name", "sub", "tagline_uk", "tagline_en", "address_short_uk", "address_uk", "phone", "phone_display",
+        ["name", "sub", "tagline_uk", "tagline_en", "address_short_uk", "address_uk", "address_short_en", "address_en", "phone", "phone_display",
          "maps_url", "instagram", "facebook", "stop_list_mode"].forEach(k => { p[k] = fv(fd, k); });
         if (!p.name) { toast(ERR.name_required, true); return; }
         p.accessible = fb(fd, "accessible");
@@ -854,7 +856,7 @@
     name_uk: "назва", name_en: "назва EN", price: "ціна", weight: "вага", description_uk: "опис", description_en: "опис EN",
     category_id: "категорія", is_hit: "Хіт", is_chef: "Від шефа", is_new: "Новинка", in_stock: "наявність",
     hidden: "приховано", photo: "фото", chip_uk: "коротка назва", available_from: "час з", available_to: "час до",
-    name: "назва закладу", sub: "підпис", tagline_uk: "гасло", tagline_en: "гасло EN", address_uk: "адреса",
+    name: "назва закладу", sub: "підпис", tagline_uk: "гасло", tagline_en: "гасло EN", address_uk: "адреса", address_en: "адреса EN", address_short_en: "заголовок контактів EN",
     address_short_uk: "заголовок контактів", phone: "телефон", phone_display: "телефон (показ)", maps_url: "маршрут",
     instagram: "Instagram", facebook: "Facebook", wifi: "Wi‑Fi", accessible: "доступність", cover_photo: "фото обкладинки",
     logo: "логотип", announcement: "оголошення", stop_list_mode: "стоп-лист",

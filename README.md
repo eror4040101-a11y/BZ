@@ -34,6 +34,7 @@ supabase/
   02_seed.sql     стартові дані
   03_first_owner.sql  шаблон для першого коду власника
   04_admin.sql    функції адмінки, сховище фото
+  05_english.sql  англійські назви страв і категорій, адреса EN
 serve.ps1         локальний перегляд: powershell -ExecutionPolicy Bypass -File serve.ps1
                   → http://localhost:8080
 ```
