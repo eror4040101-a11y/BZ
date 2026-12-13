@@ -28,6 +28,7 @@ try {
         $ext = [IO.Path]::GetExtension($file).ToLower()
         $res.ContentType = if ($types[$ext]) { $types[$ext] } else { "application/octet-stream" }
         $res.Headers.Add("Cache-Control", "no-cache")
+        $res.Headers.Add("Access-Control-Allow-Origin", "*")
         $res.ContentLength64 = $bytes.Length
         if ($ctx.Request.HttpMethod -ne "HEAD") { $res.OutputStream.Write($bytes, 0, $bytes.Length) }
       } else {
