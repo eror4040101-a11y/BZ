@@ -294,6 +294,42 @@
   .sheet { max-width: 640px; margin: auto; }
   .sheet__panel { border-radius: 24px; }
 }
+/* ПК: нічого не обрізається — усі категорії видно (переносяться в другий рядок),
+   хіти сіткою по 4 замість стрічки з прокруткою */
+@media (min-width: 900px) {
+  .cats__list { flex-wrap: wrap; justify-content: center; overflow: visible; padding: 10px 20px; }
+  .chip { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .hits { overflow: visible; }
+  .hits__track {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;
+    margin: 0; padding: 4px 0 24px; overflow: visible; scroll-snap-type: none;
+  }
+  .hit { width: auto; }
+}
+@media (min-width: 1200px) {
+  :root { --page-max: 1160px; }
+}
+/* Великі монітори: обкладинка — банер на ширину меню (фото не розтягується й не розмивається) */
+@media (min-width: 1280px) {
+  .hero {
+    width: calc(100% - 40px); max-width: var(--page-max); margin: 20px auto 0;
+    border-radius: 24px; overflow: hidden; min-height: 440px;
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9), inset 0 0 0 1px var(--c-line);
+  }
+  .hero .wrap { padding: 0 44px; }
+}
+/* Дуже широкі екрани: ширше меню, страви по 3 в ряд */
+@media (min-width: 1440px) {
+  :root { --page-max: 1320px; }
+  .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dish__media { width: 42%; }
+}
+/* Телефон, повернутий горизонтально: низька обкладинка, щоб одразу було видно меню */
+@media (orientation: landscape) and (max-height: 500px) {
+  .hero { min-height: 230px; padding: 24px 0 18px; }
+  .hero__logo { font-size: 48px; }
+  .hero__tagline { margin: 6px 0 12px; font-size: 15px; }
+}
 @media (max-width: 359px) {
   .dish { gap: 12px; }
   .dish__name { font-size: 17px; }

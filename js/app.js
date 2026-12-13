@@ -328,6 +328,11 @@
   const setTopbarH = () => document.documentElement.style.setProperty("--topbar-h", topbar.offsetHeight + "px");
   new ResizeObserver(setTopbarH).observe(topbar);
   setTopbarH();
+  // Стрічка категорій на ПК може бути у два рядки — міряємо її висоту, щоб заголовки не ховалися під нею
+  const catsBar = $("#cats");
+  const setCatsH = () => document.documentElement.style.setProperty("--cats-h", catsBar.offsetHeight + "px");
+  new ResizeObserver(setCatsH).observe(catsBar);
+  setCatsH();
 
   /* ---------- Підсвічування поточної категорії ---------- */
   let activeCat = null, ticking = false;
