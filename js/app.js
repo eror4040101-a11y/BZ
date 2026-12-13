@@ -4,8 +4,9 @@
 (async function () {
   "use strict";
 
-  const D = await window.Api.load();
-  const S = D.settings;
+  // Меню з кешу — одразу; свіже з бази — коли прийде (тоді перемальовуємо)
+  let D = await window.Api.load(fresh => { D = fresh; S = D.settings; renderAll(); });
+  let S = D.settings;
   const TZ = S.timezone || "Europe/Kyiv";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -143,8 +144,7 @@
   }
 
   /* ---------- Дані меню ---------- */
-  const hideOut = S.stop_list_mode === "hide";
-  const isVisible = d => !d.hidden && (!hideOut || d.in_stock);
+  const isVisible = d => !d.hidden && (S.stop_list_mode !== "hide" || d.in_stock);
   const dishesOf = c => D.dishes.filter(d => d.category_id === c.id && isVisible(d)).sort((a, b) => a.sort - b.sort);
   const cats = () => D.categories.filter(c => !c.hidden && dishesOf(c).length).sort((a, b) => a.sort - b.sort);
 
@@ -163,7 +163,9 @@
     $("#hero-sub").textContent = S.sub || "";
     $("#hero-tagline").textContent = pick(S, "tagline");
     const hero = $("#top");
-    if (S.cover_photo) { hero.classList.add("has-photo"); hero.style.setProperty("--cover", `url("${S.cover_photo}")`); }
+    hero.classList.toggle("has-photo", !!S.cover_photo);
+    if (S.cover_photo) hero.style.setProperty("--cover", `url("${S.cover_photo}")`);
+    else hero.style.removeProperty("--cover");
     const a = S.announcement, text = a && a.enabled && pick(a, "text");
     const box = $("#announce");
     box.hidden = !text;
@@ -285,6 +287,7 @@
     applySearch();
     observeReveal();
     updateActiveChip();
+    renderJsonLd();
   }
 
   $("#lang").addEventListener("click", () => {
@@ -387,6 +390,10 @@
   function closeSheet() { if (sheet.open) sheet.close(); }
   sheet.addEventListener("close", () => {
     document.body.style.overflow = "";
+    // Якщо поки картка була відкрита меню оновилось — кнопка страви вже нова, шукаємо її заново
+    if (lastFocus && !lastFocus.isConnected && lastFocus.dataset && lastFocus.dataset.dish) {
+      lastFocus = document.querySelector(`[data-dish="${lastFocus.dataset.dish}"]`);
+    }
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   });
   $("#sheet-close").addEventListener("click", closeSheet);
@@ -468,6 +475,61 @@
       btn.disabled = false;
     }
   });
+
+  /* ---------- SEO: структуровані дані для Google (пункт 9) ----------
+     Ресторан, адреса, телефон, години й меню з цінами — з актуальних даних. */
+  function renderJsonLd() {
+    const DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const base = location.href.split("#")[0].split("?")[0];
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      name: S.name,
+      description: S.tagline_uk || undefined,
+      url: base,
+      telephone: S.phone || undefined,
+      image: S.cover_photo || new URL("img/og.png", base).href,
+      currenciesAccepted: "UAH",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: String(S.address_uk || "").split(", Вінниця")[0],
+        addressLocality: "Вінниця",
+        postalCode: "21000",
+        addressCountry: "UA",
+      },
+      hasMap: S.maps_url || undefined,
+      sameAs: [S.instagram, S.facebook].filter(Boolean),
+      openingHoursSpecification: D.opening_hours.filter(h => !h.closed).map(h => ({
+        "@type": "OpeningHoursSpecification", dayOfWeek: DAY[h.day - 1], opens: h.open, closes: h.close,
+      })).concat(D.hours_exceptions.filter(e => e.date >= kyivNow().date).map(e => ({
+        "@type": "OpeningHoursSpecification", validFrom: e.date, validThrough: e.date,
+        opens: e.closed ? "00:00" : e.open, closes: e.closed ? "00:00" : e.close,
+      }))),
+      hasMenu: {
+        "@type": "Menu",
+        name: "Меню",
+        inLanguage: "uk",
+        hasMenuSection: cats().map(c => ({
+          "@type": "MenuSection",
+          name: c.name_uk,
+          hasMenuItem: dishesOf(c).map(d => ({
+            "@type": "MenuItem",
+            name: d.name_uk,
+            description: d.description_uk || undefined,
+            image: d.photo || undefined,
+            offers: { "@type": "Offer", price: d.price, priceCurrency: "UAH",
+                      availability: d.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
+          })),
+        })),
+      },
+    };
+    $("#ld-restaurant").textContent = JSON.stringify(ld);
+  }
+
+  /* ---------- Офлайн і миттєве відкриття (service worker) ---------- */
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
 
   /* ---------- Старт ---------- */
   renderAll();

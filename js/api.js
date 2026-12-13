@@ -40,25 +40,62 @@ window.Api = (function () {
     return body;
   }
 
-  async function load() {
+  async function fetchAll() {
+    const [categories, dishes, opening_hours, hours_exceptions, settings] = await Promise.all([
+      rest("categories?select=*&order=sort"),
+      rest("dishes?select=*&order=sort"),
+      rest("opening_hours?select=*&order=day"),
+      rest("hours_exceptions?select=*&order=date"),
+      rest("settings?select=data&id=eq.1"),
+    ]);
+    return {
+      categories, dishes, opening_hours, hours_exceptions,
+      settings: { ...(window.BAZILIK_SEED || {}).settings, ...(settings[0] && settings[0].data) },
+    };
+  }
+
+  /* Миттєве відкриття (пункт 9): останнє меню зберігається на телефоні.
+     При повторному відкритті воно показується одразу, а свіже
+     підтягується у фоні; якщо щось змінилось — викликається onUpdate. */
+  const CACHE_KEY = "bz-menu-v1";
+  let lastJson = null, lastFetch = 0, onUpdate = null;
+
+  function readCache() {
+    try { const raw = localStorage.getItem(CACHE_KEY); if (raw) { lastJson = raw; return JSON.parse(raw); } }
+    catch (e) { /* пошкоджений кеш — ігноруємо */ }
+    return null;
+  }
+  async function refresh() {
+    lastFetch = Date.now();
+    const data = await fetchAll();
+    const json = JSON.stringify(data);
+    if (json === lastJson) return null;
+    lastJson = json;
+    try { localStorage.setItem(CACHE_KEY, json); } catch (e) { /* немає місця — не страшно */ }
+    return data;
+  }
+
+  async function load(cb) {
+    onUpdate = cb || null;
     if (!connected) return window.BAZILIK_SEED;
-    try {
-      const [categories, dishes, opening_hours, hours_exceptions, settings] = await Promise.all([
-        rest("categories?select=*&order=sort"),
-        rest("dishes?select=*&order=sort"),
-        rest("opening_hours?select=*&order=day"),
-        rest("hours_exceptions?select=*&order=date"),
-        rest("settings?select=data&id=eq.1"),
-      ]);
-      return {
-        categories, dishes, opening_hours, hours_exceptions,
-        settings: { ...(window.BAZILIK_SEED || {}).settings, ...(settings[0] && settings[0].data) },
-      };
-    } catch (e) {
+    const cached = readCache();
+    if (cached) {
+      refresh().then(d => { if (d && onUpdate) onUpdate(d); })
+        .catch(e => console.warn("Немає зв’язку, показую збережене меню:", e.message));
+      return cached;
+    }
+    try { return (await refresh()) || JSON.parse(lastJson); }
+    catch (e) {
       console.warn("Supabase недоступна, показую стартові дані:", e.message);
       return window.BAZILIK_SEED;
     }
   }
+
+  // Гість повернувся на вкладку — перевірити стоп-лист і ціни (не частіше ніж раз на хвилину)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !connected || Date.now() - lastFetch < 60000) return;
+    refresh().then(d => { if (d && onUpdate) onUpdate(d); }).catch(() => {});
+  });
 
   return { connected, load, rpc };
 })();
