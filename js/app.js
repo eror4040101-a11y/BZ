@@ -85,6 +85,7 @@
     insta: '<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/>',
     fb: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
     bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    wifi: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
   };
   const icon = (n, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -158,7 +159,7 @@
 
   /* ---------- 4.2. Обкладинка ---------- */
   function renderHero() {
-    $("#hero-name").textContent = S.name;
+    $("#hero-name").innerHTML = S.logo ? `<img src="${esc(S.logo)}" alt="${esc(S.name)}">` : esc(S.name);
     $("#hero-sub").textContent = S.sub || "";
     $("#hero-tagline").textContent = pick(S, "tagline");
     const hero = $("#top");
@@ -255,6 +256,7 @@
         <p class="about__fact">${icon("phone")}<a href="tel:${esc(S.phone)}">${esc(S.phone_display)}</a></p>
         ${S.accessible ? `<p class="about__fact">${icon("access")}<span>${t("accessible")}</span></p>` : ""}
         ${social.length ? `<p class="about__fact">${icon("insta")}${social.join(" · ")}</p>` : ""}
+        ${S.wifi && S.wifi.name ? `<p class="about__fact">${icon("wifi")}<span>Wi‑Fi: ${esc(S.wifi.name)}${S.wifi.password ? ` · ${lang === "en" ? "password" : "пароль"} <b>${esc(S.wifi.password)}</b>` : ""}</span></p>` : ""}
       </div>`;
   }
 
@@ -265,8 +267,9 @@
     document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
     document.querySelectorAll("[data-i18n-ph]").forEach(el => el.setAttribute("placeholder", t(el.dataset.i18nPh)));
     document.querySelectorAll("#lang [data-lang]").forEach(el => el.classList.toggle("is-active", el.dataset.lang === lang));
-    $("#topbar-logo").textContent = S.name;
-    $("#footer-logo").textContent = S.name;
+    const logoHtml = S.logo ? `<img src="${esc(S.logo)}" alt="${esc(S.name)}">` : esc(S.name);
+    $("#topbar-logo").innerHTML = logoHtml;
+    $("#footer-logo").innerHTML = logoHtml;
     $("#footer-copy").textContent = `© 2026 ${S.name}`;
   }
 
@@ -422,6 +425,49 @@
     }), { rootMargin: "0px 0px -40px 0px" });
     els.forEach(el => io.observe(el));
   }
+
+  /* ---------- Прихований вхід для персоналу (пункт 8.1) ----------
+     5 швидких натискань на логотип у футері відкривають поле коду.
+     Код перевіряє лише сервер (функція bz_login). */
+  const SESSION_KEY = "bz-admin";
+  const loginForm = $("#staff-login"), codeInput = $("#staff-code"), loginMsg = $("#staff-msg");
+  let taps = [];
+  $("#footer-logo").addEventListener("click", () => {
+    const now = Date.now();
+    taps = taps.filter(x => now - x < 3000).concat(now);
+    if (taps.length < 5) return;
+    taps = [];
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (saved && saved.token && saved.exp > now) { location.href = "admin.html"; return; }
+    loginForm.hidden = false;
+    codeInput.focus();
+  });
+  loginForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const code = codeInput.value;
+    if (!code) return;
+    const btn = loginForm.querySelector("button");
+    btn.disabled = true;
+    loginMsg.textContent = "";
+    try {
+      const r = await window.Api.rpc("bz_login", { p_code: code });
+      if (r && r.ok) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          token: r.token, name: r.name, role: r.role, exp: Date.now() + 12 * 3600 * 1000,
+        }));
+        location.href = "admin.html";
+        return;
+      }
+      loginMsg.textContent = r && r.error === "locked"
+        ? `Забагато спроб. Вхід заблоковано на ${r.minutes} хв.`
+        : "Невірний код";
+      codeInput.select();
+    } catch (err) {
+      loginMsg.textContent = err.message === "not_connected" ? "Немає зв’язку з сервером" : "Не вдалося увійти. Спробуйте ще раз.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ---------- Старт ---------- */
   renderAll();

@@ -100,9 +100,16 @@
   <!-- 4.9. Футер -->
   <footer class="section section--dark footer">
     <div class="wrap">
-      <!-- Прихований вхід в адмін-панель (5 натискань) з'явиться на кроці 6 -->
       <span class="logo logo--glow footer__logo" id="footer-logo">Базилік</span>
       <p class="footer__copy muted" id="footer-copy">© 2026 Базилік</p>
+      <form class="staff-login" id="staff-login" hidden novalidate>
+        <label class="label" for="staff-code">Код доступу</label>
+        <div class="staff-login__row">
+          <input id="staff-code" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+          <button class="btn btn--on-dark" type="submit">Увійти</button>
+        </div>
+        <p class="staff-login__msg" id="staff-msg" role="alert"></p>
+      </form>
     </div>
   </footer>
 
