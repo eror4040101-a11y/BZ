@@ -15,9 +15,10 @@
   --c-on-dark-muted: #B9C2BC;
 
   /* Темний преміум: поверхні карток і лінії на темному фоні */
-  --c-night: #0F1D16;     /* найтемніший — футер, підкладка фото */
-  --c-surface: #1A3125;   /* картки страв */
-  --c-surface-2: #22402F; /* картка при наведенні, панель страви */
+  --c-page: #0A0A0A;      /* фон сторінки меню — чорний */
+  --c-night: #050505;     /* найтемніший — футер, години, підкладка фото */
+  --c-surface: #161616;   /* панель страви, картка контактів, хіти */
+  --c-surface-2: #1F1F1F; /* при наведенні */
   --c-line: rgba(61, 220, 180, .14);
 
   /* ---------- 2. Шрифти (пункт 3.3) ---------- */
@@ -48,8 +49,7 @@ body {
   line-height: 1.6;
   font-weight: 400;
   color: var(--c-on-dark);
-  background-color: var(--c-dark);
-  background-image: var(--rails);
+  background-color: var(--c-page);
   -webkit-font-smoothing: antialiased;
 }
 [hidden] { display: none !important; }
@@ -87,8 +87,7 @@ p { margin: 0 0 1em; }
 .section--light .muted { color: var(--c-velvet); }
 .section--night { background: var(--c-night); color: var(--c-on-dark); }
 .section--dark {
-  background-color: var(--c-dark);
-  background-image: var(--rails);
+  background-color: var(--c-page);
   color: var(--c-on-dark);
 }
 .section--dark .muted { color: var(--c-on-dark-muted); }
