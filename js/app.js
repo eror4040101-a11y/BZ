@@ -227,13 +227,11 @@
           ${dishesOf(c).map(d => `
             <li data-search="${esc(norm(d.name_uk + " " + (d.name_en || "")))}">
               <button class="dish${d.in_stock ? "" : " is-out"}" type="button" data-dish="${d.id}">
-                <span class="dish__media">
-                  ${media(d)}
-                  ${tags(d) ? `<span class="dish__tags">${tags(d)}</span>` : ""}
-                  ${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}
-                </span>
+                <span class="dish__media">${media(d)}</span>
                 <span class="dish__body">
+                  ${tags(d) || !d.in_stock ? `<span class="dish__tags">${tags(d)}${d.in_stock ? "" : `<span class="dish__out">${t("out")}</span>`}</span>` : ""}
                   <span class="dish__name">${esc(dishName(d))}</span>
+                  ${pick(d, "description") ? `<span class="dish__desc">${esc(pick(d, "description"))}</span>` : ""}
                   <span class="dish__foot"><span class="dish__weight">${fmtWeight(d.weight)}</span><span class="price">${fmtPrice(d.price)}</span></span>
                 </span>
               </button>

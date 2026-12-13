@@ -163,32 +163,43 @@
 }
 .menu-cat__note { font-size: 13px; font-weight: 700; color: var(--c-mint); letter-spacing: .04em; }
 
-.dishes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Картка страви: фото зліва, назва, вага й ціна справа (як у меню ресторанів) */
+.dishes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
 .dish {
-  position: relative; display: flex; flex-direction: column;
-  width: 100%; height: 100%; padding: 0;
+  position: relative; display: flex; align-items: stretch; gap: 14px;
+  width: 100%; height: 100%; min-height: 120px; padding: 10px;
   border: 0; border-radius: 18px; overflow: hidden;
   background: var(--c-surface); color: inherit; text-align: left;
   box-shadow: inset 0 0 0 1px var(--c-line);
   transition: background-color .25s, box-shadow .25s, transform .25s var(--ease);
 }
 .dish:hover { background: var(--c-surface-2); box-shadow: inset 0 0 0 1px rgba(61, 220, 180, .35), 0 14px 30px -16px rgba(0, 0, 0, .8); }
-.dish:active { transform: scale(.98); }
-.dish__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-night); }
+.dish:active { transform: scale(.985); }
+.dish__media {
+  position: relative; flex: none; align-self: center;
+  width: clamp(100px, 32vw, 132px); aspect-ratio: 1; border-radius: 12px;
+  overflow: hidden; background: var(--c-night);
+}
 .dish__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
-.dish:hover .dish__media img { transform: scale(1.05); }
+.dish:hover .dish__media img { transform: scale(1.06); }
 .ph-empty { display: grid; place-items: center; width: 100%; height: 100%; color: rgba(61, 220, 180, .55); background-image: var(--rails); }
-.ph-empty svg { width: 40%; max-width: 64px; height: auto; filter: drop-shadow(0 0 8px rgba(61, 220, 180, .35)); }
-.dish__tags { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
-.dish__body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
-.dish__name { font-size: 15px; font-weight: 600; line-height: 1.3; }
-.dish__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.ph-empty svg { width: 40%; max-width: 56px; height: auto; filter: drop-shadow(0 0 8px rgba(61, 220, 180, .35)); }
+.dish__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 2px 0; }
+.dish__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.dish__name { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.dish__desc {
+  font-size: 13px; line-height: 1.45; color: var(--c-on-dark-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dish__foot {
+  margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--c-line);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+}
 .dish__weight { font-size: 13px; color: var(--c-on-dark-muted); }
-.dish .price { font-size: 16px; }
+.dish .price { font-size: 17px; }
 .dish__out {
-  position: absolute; left: 8px; bottom: 8px;
-  padding: 3px 9px; border-radius: 999px;
-  background: rgba(15, 29, 22, .88); color: var(--c-flour);
+  display: inline-block; padding: 3px 9px; border-radius: 999px;
+  background: var(--c-night); color: var(--c-flour); box-shadow: inset 0 0 0 1px var(--c-line);
   font-size: 12px; font-weight: 700;
 }
 .dish.is-out .dish__media img { filter: grayscale(1) brightness(.55); }
@@ -279,15 +290,16 @@
 .topbar__logo img { height: 30px; width: auto; }
 .hero__logo img { height: clamp(56px, 16vw, 96px); width: auto; filter: drop-shadow(0 0 12px rgba(61, 220, 180, .35)); }
 
-/* Великі екрани: ширше меню, по 3 картки в ряд */
+/* Великі екрани: ширше меню, по 2 страви в ряд */
 @media (min-width: 760px) {
   :root { --page-max: 980px; }
   .hits__track { margin: 0; padding-left: 0; padding-right: 0; }
-  .dishes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .dish__name { font-size: 16px; }
+  .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .dish__media { width: 128px; }
   .sheet { max-width: 640px; margin: auto; }
   .sheet__panel { border-radius: 24px; }
 }
 @media (max-width: 359px) {
-  .dishes { grid-template-columns: 1fr; }
+  .dish { gap: 10px; }
+  .dish__name { font-size: 15px; }
 }
